@@ -284,4 +284,10 @@ git push origin your-feature
 
 ## License
 
-MIT. Do whatever you want with it.
+This project is licensed under the **MIT License** — which basically means you can use it, copy it, modify it, sell it, include it in your own projects, whatever. The only thing you need to do is keep the copyright notice in there.
+
+See the [`LICENSE`](./LICENSE) file for the full text.
+
+---
+
+> Built by [bunnyy1505](https://github.com/bunnyy1505)
