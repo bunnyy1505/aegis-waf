@@ -1,0 +1,93 @@
+version: "3.9"
+
+services:
+  aegis-waf:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aegis-waf
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      FIREWALL_MODE: ${FIREWALL_MODE:-block}
+      FIREWALL_HOST: ${FIREWALL_HOST:-0.0.0.0}
+      FIREWALL_PORT: ${FIREWALL_PORT:-8000}
+      FIREWALL_WORKERS: ${FIREWALL_WORKERS:-4}
+      FIREWALL_LOG_LEVEL: ${FIREWALL_LOG_LEVEL:-INFO}
+      FIREWALL_LOG_DIR: ${FIREWALL_LOG_DIR:-/app/logs}
+      FIREWALL_REPORT_DIR: ${FIREWALL_REPORT_DIR:-/app/reports}
+      FIREWALL_REDIS_URL: ${FIREWALL_REDIS_URL:-redis://redis:6379/0}
+      FIREWALL_RATE_LIMIT_REQUESTS: ${FIREWALL_RATE_LIMIT_REQUESTS:-100}
+      FIREWALL_RATE_LIMIT_WINDOW: ${FIREWALL_RATE_LIMIT_WINDOW:-60}
+      FIREWALL_ENABLE_SQLI: ${FIREWALL_ENABLE_SQLI:-true}
+      FIREWALL_ENABLE_XSS: ${FIREWALL_ENABLE_XSS:-true}
+      FIREWALL_ENABLE_RCE: ${FIREWALL_ENABLE_RCE:-true}
+      FIREWALL_ENABLE_PATH_TRAVERSAL: ${FIREWALL_ENABLE_PATH_TRAVERSAL:-true}
+      FIREWALL_ENABLE_BOT_PROTECTION: ${FIREWALL_ENABLE_BOT_PROTECTION:-true}
+      FIREWALL_ENABLE_METRICS: ${FIREWALL_ENABLE_METRICS:-true}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+      - ./reports:/app/reports
+    networks:
+      - aegis-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    container_name: aegis-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    networks:
+      - aegis-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - aegis-net
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GF_SECURITY_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - aegis-net
+    restart: unless-stopped
+
+volumes:
+  redis_data:
+  grafana_data:
+
+networks:
+  aegis-net:
+    driver: bridge
