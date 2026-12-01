@@ -51,6 +51,14 @@ class FirewallSettings(BaseSettings):
 
     cors_origins: list[str] = Field(default_factory=lambda: ["*"])
 
+    # LLM & RAG Security Advisor settings
+    llm_provider: str = "auto"
+    llm_api_key: str = ""
+    llm_model: str = ""
+    llm_base_url: str = ""
+    llm_timeout_seconds: float = 15.0
+    rag_top_k: int = 3
+
     if SettingsConfigDict is not None:
         model_config = SettingsConfigDict(
             env_prefix="FIREWALL_",
