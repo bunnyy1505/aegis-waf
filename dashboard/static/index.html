@@ -1137,8 +1137,346 @@
       color: var(--text-primary);
     }
 
+    /* =====================================================================
+       Predictive Potential Risks & RAG / LLM Copilot Styles
+       ===================================================================== */
+    .posture-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding: 14px 18px;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(6, 182, 212, 0.08));
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      border-radius: var(--radius);
+    }
+
+    .posture-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .posture-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .posture-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rag-mode-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #67e8f9;
+      letter-spacing: 0.04em;
+    }
+
+    .risk-workspace {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(10, 14, 26, 0.65);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover,
+    .filter-pill.active {
+      border-color: var(--purple);
+      color: #fff;
+      background: rgba(124, 58, 237, 0.25);
+    }
+
+    .risk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 620px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .risk-item {
+      background: rgba(10, 14, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .risk-item:hover {
+      border-color: rgba(124, 58, 237, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .risk-item.sev-CRITICAL { border-left: 3px solid var(--red); }
+    .risk-item.sev-HIGH { border-left: 3px solid #f97316; }
+    .risk-item.sev-MEDIUM { border-left: 3px solid var(--yellow); }
+    .risk-item.sev-LOW { border-left: 3px solid var(--green); }
+
+    .risk-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .risk-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .risk-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(31, 41, 55, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .sev-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .sev-badge.CRITICAL { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .sev-badge.HIGH { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.45); }
+    .sev-badge.MEDIUM { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .sev-badge.LOW { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+
+    .forecast-box {
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      color: #ddd6fe;
+      margin-bottom: 10px;
+    }
+
+    .risk-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    /* Tabs for Copilot / Predictor / KB */
+    .tab-bar {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .tab-btn.active {
+      background: rgba(124, 58, 237, 0.22);
+      border-color: rgba(124, 58, 237, 0.5);
+      color: #fff;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .prompt-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .prompt-chip {
+      font-size: 0.73rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      background: rgba(6, 182, 212, 0.08);
+      color: #a5f3fc;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .prompt-chip:hover {
+      background: rgba(6, 182, 212, 0.2);
+    }
+
+    .ai-output-box {
+      background: rgba(10, 14, 26, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      max-height: 410px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .code-block-wrap {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .code-block {
+      background: #060913;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: pre;
+      line-height: 1.45;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(31, 41, 55, 0.9);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .citation-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .citation-chip {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(124, 58, 237, 0.16);
+      border: 1px solid rgba(124, 58, 237, 0.4);
+      color: #ddd6fe;
+    }
+
+    .modal-wide {
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .fix-steps {
+      margin: 8px 0 12px 18px;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .chain-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .chain-card {
+      background: rgba(10, 14, 26, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
     /* Responsive Breakpoints */
     @media (max-width: 1160px) {
+      .posture-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .risk-workspace {
+        grid-template-columns: 1fr;
+      }
       .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1261,6 +1599,164 @@
             <circle cx="6.5" cy="6.5" r="2.5"/>
             <circle cx="17.5" cy="17.5" r="2.5"/>
           </svg>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2.5 Predictive Risk Posture Strip -->
+    <section class="posture-strip" aria-label="Security Posture and RAG Engine">
+      <div class="posture-item">
+        <span class="posture-label">Overall Risk Posture</span>
+        <div class="posture-val">
+          <span id="postureScore">-- / 100</span>
+          <span class="sev-badge MEDIUM" id="postureGrade">ASSESSING</span>
+        </div>
+      </div>
+      <div class="posture-item">
+        <span class="posture-label">Potential Risks Detected</span>
+        <div class="posture-val">
+          <span id="postureRiskCount">0</span>
+          <span style="font-size:0.78rem;color:var(--text-secondary)" id="postureCritSummary">0 Critical · 0 High</span>
+        </div>
+      </div>
+      <div class="posture-item">
+        <span class="posture-label">Active Attack Chains</span>
+        <div class="posture-val">
+          <span id="postureChainsCount">0</span>
+          <span style="font-size:0.78rem;color:var(--text-secondary)" id="postureTopVector">Monitoring vectors</span>
+        </div>
+      </div>
+      <div class="posture-item">
+        <span class="posture-label">AI Prediction &amp; RAG Engine</span>
+        <div class="posture-val">
+          <span class="rag-mode-pill" id="ragEngineBadge">RAG + SYNTHESIS</span>
+          <span style="font-size:0.76rem;color:var(--text-secondary)" id="ragPlaybooksCount">14 playbooks</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.6 In-Detail Potential Risks & LLM/RAG Security Copilot -->
+    <section class="risk-workspace" aria-label="Potential Risks and AI Remediation">
+      <!-- Left: In-Detail Potential Risks -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">⚠️ In-Detail Potential Risks &amp; Predictions</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="simulatePreset" class="form-input" style="width:auto;padding:5px 10px;font-size:0.75rem;" aria-label="Select simulated threat">
+              <option value="jwt_none">JWT alg:none Attack</option>
+              <option value="sqli">SQL Injection UNION</option>
+              <option value="rag_poison">RAG Context Poisoning</option>
+              <option value="ssrf">AWS Metadata SSRF</option>
+              <option value="honeypot">Honeypot /.env Probe</option>
+              <option value="cmdi">OS Command Injection</option>
+            </select>
+            <button type="button" class="btn btn-sm btn-warning" id="btnSimulateThreat">⚡ Simulate Threat</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" id="riskSeverityFilters">
+            <button type="button" class="filter-pill active" data-sev="ALL">All</button>
+            <button type="button" class="filter-pill" data-sev="CRITICAL">Critical</button>
+            <button type="button" class="filter-pill" data-sev="HIGH">High</button>
+            <button type="button" class="filter-pill" data-sev="MEDIUM">Medium</button>
+            <button type="button" class="filter-pill" data-sev="LOW">Low</button>
+          </div>
+          <span class="card-badge" id="riskCountBadge">0 RISKS</span>
+        </div>
+
+        <div id="risksList" class="risk-list">
+          <div class="empty-state">Analyzing telemetry &amp; predicting potential risks...</div>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div class="card-header" style="margin-bottom:8px;">
+            <h3 class="card-title" style="font-size:0.9rem;">🔮 Predicted Attacker Trajectories</h3>
+            <span class="card-badge">CHAIN FORECAST</span>
+          </div>
+          <div id="attackChainsList" class="chain-list">
+            <div class="empty-state">Computing attack trajectories...</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Right: LLM + RAG Security Copilot, Predictor & Knowledge Base -->
+      <article class="card">
+        <div class="card-header">
+          <h2 class="card-title">🤖 LLM + RAG Security Advisor</h2>
+          <span class="card-badge" id="copilotModeBadge">GROUNDED RAG</span>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="copilot">💬 AI Copilot</button>
+          <button type="button" class="tab-btn" data-tab="predictor">🔬 Predict Scenario</button>
+          <button type="button" class="tab-btn" data-tab="kb">📚 RAG Playbooks</button>
+        </div>
+
+        <!-- Tab 1: AI Security Copilot -->
+        <div id="tab-copilot" class="tab-pane active">
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-q="Predict what attackers will try next and how to harden the exposed endpoints.">Predict next attack</button>
+            <button type="button" class="prompt-chip" data-q="How do I fix indirect prompt injection and RAG context poisoning?">Fix RAG poisoning</button>
+            <button type="button" class="prompt-chip" data-q="How do I remediate SQL injection on tool-call database endpoints?">Fix SQLi tools</button>
+            <button type="button" class="prompt-chip" data-q="How do I prevent SSRF to 169.254.169.254 metadata service?">Fix SSRF metadata</button>
+          </div>
+
+          <form id="copilotForm">
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="copilotInput" class="form-label">Ask LLM + RAG about risks, predictions, or exact code fixes</label>
+              <div style="display:flex;gap:8px;">
+                <input id="copilotInput" type="text" class="form-input" placeholder="e.g. How do I fix JWT alg:none and prompt injection?" required />
+                <button type="submit" class="btn btn-primary" id="copilotSubmitBtn">Ask AI</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="copilotOutput" class="ai-output-box">
+            <div style="color:var(--text-secondary);">Ask a question above or click a quick prompt to retrieve grounded OWASP/CWE playbooks, live risk context, and copyable code fixes.</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Scenario Risk Predictor -->
+        <div id="tab-predictor" class="tab-pane">
+          <form id="predictForm">
+            <div style="display:grid;grid-template-columns:110px 1fr;gap:8px;margin-bottom:10px;">
+              <div>
+                <label for="predMethod" class="form-label">Method</label>
+                <select id="predMethod" class="form-input">
+                  <option value="POST">POST</option>
+                  <option value="GET">GET</option>
+                  <option value="PUT">PUT</option>
+                  <option value="DELETE">DELETE</option>
+                </select>
+              </div>
+              <div>
+                <label for="predEndpoint" class="form-label">Endpoint Path</label>
+                <input id="predEndpoint" type="text" class="form-input" value="/api/v1/tools/database" required />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="predPayload" class="form-label">Sample Payload / Query / Token</label>
+              <input id="predPayload" type="text" class="form-input" value="' UNION SELECT username, password_hash FROM auth_users --" />
+            </div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label for="predNotes" class="form-label">Architecture / Config Notes (Optional)</label>
+              <input id="predNotes" type="text" class="form-input" placeholder="e.g. AI agent passes raw string to SQLite or fetches user URL" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="predictSubmitBtn" style="width:100%;">🔮 Predict Potential Risks &amp; Show Fix</button>
+          </form>
+          <div id="predictOutput" class="ai-output-box" style="display:none;"></div>
+        </div>
+
+        <!-- Tab 3: RAG Knowledge Base Explorer -->
+        <div id="tab-kb" class="tab-pane">
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input id="kbSearchInput" type="text" class="form-input" placeholder="Search RAG playbooks (e.g. ssrf, jwt, prompt, xss)..." />
+            <button type="button" class="btn btn-primary" id="kbSearchBtn">Search</button>
+          </div>
+          <div id="kbResults" class="risk-list" style="max-height:390px;">
+            <div class="empty-state">Loading RAG security playbooks...</div>
+          </div>
         </div>
       </article>
     </section>
@@ -1413,6 +1909,29 @@
     </div>
   </div>
 
+  <!-- Deep-Dive Risk & RAG Remediation Modal -->
+  <div id="riskModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="riskModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="riskModalTitle" class="modal-title">Risk Remediation Details</h3>
+          <div id="riskModalSubtitle" style="font-size:0.78rem;color:var(--text-secondary);margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-close" id="riskModalClose" aria-label="Close risk modal">✕</button>
+      </div>
+      <div id="riskModalBody">
+        <div class="empty-state">Loading remediation analysis...</div>
+      </div>
+      <div class="modal-actions" style="margin-top:16px;justify-content:space-between;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="riskModalDeepAnalyzeBtn">🤖 Run Deep LLM/RAG Analysis</button>
+          <button type="button" class="btn btn-danger btn-sm" id="riskModalAutoMitigateBtn">🚫 Auto-Mitigate Unblocked IPs</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="riskModalCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Settings Modal -->
   <div id="settingsModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal">
@@ -1461,6 +1980,9 @@
         stats: null,
         events: [],
         agents: [],
+        riskAssessment: null,
+        riskSeverityFilter: "ALL",
+        activeRiskId: null,
         counters: {
           statTotal: 0,
           statBlocked: 0,
@@ -1470,7 +1992,8 @@
         endpointHealth: {
           stats: true,
           events: true,
-          agents: true
+          agents: true,
+          risks: true
         },
         ipActionMode: "block",
         timers: {
@@ -1492,6 +2015,43 @@
         statBlocked: $("statBlocked"),
         statAllowed: $("statAllowed"),
         statBlockRate: $("statBlockRate"),
+        postureScore: $("postureScore"),
+        postureGrade: $("postureGrade"),
+        postureRiskCount: $("postureRiskCount"),
+        postureCritSummary: $("postureCritSummary"),
+        postureChainsCount: $("postureChainsCount"),
+        postureTopVector: $("postureTopVector"),
+        ragEngineBadge: $("ragEngineBadge"),
+        ragPlaybooksCount: $("ragPlaybooksCount"),
+        riskCountBadge: $("riskCountBadge"),
+        risksList: $("risksList"),
+        attackChainsList: $("attackChainsList"),
+        riskSeverityFilters: $("riskSeverityFilters"),
+        simulatePreset: $("simulatePreset"),
+        btnSimulateThreat: $("btnSimulateThreat"),
+        copilotModeBadge: $("copilotModeBadge"),
+        copilotForm: $("copilotForm"),
+        copilotInput: $("copilotInput"),
+        copilotSubmitBtn: $("copilotSubmitBtn"),
+        copilotOutput: $("copilotOutput"),
+        predictForm: $("predictForm"),
+        predMethod: $("predMethod"),
+        predEndpoint: $("predEndpoint"),
+        predPayload: $("predPayload"),
+        predNotes: $("predNotes"),
+        predictSubmitBtn: $("predictSubmitBtn"),
+        predictOutput: $("predictOutput"),
+        kbSearchInput: $("kbSearchInput"),
+        kbSearchBtn: $("kbSearchBtn"),
+        kbResults: $("kbResults"),
+        riskModalBackdrop: $("riskModalBackdrop"),
+        riskModalTitle: $("riskModalTitle"),
+        riskModalSubtitle: $("riskModalSubtitle"),
+        riskModalBody: $("riskModalBody"),
+        riskModalClose: $("riskModalClose"),
+        riskModalCloseBtn: $("riskModalCloseBtn"),
+        riskModalDeepAnalyzeBtn: $("riskModalDeepAnalyzeBtn"),
+        riskModalAutoMitigateBtn: $("riskModalAutoMitigateBtn"),
         eventsSyncBadge: $("eventsSyncBadge"),
         eventsBody: $("eventsBody"),
         threatBars: $("threatBars"),
@@ -1689,9 +2249,9 @@
         state.stats = data;
 
         const total = Number(data.total_requests ?? data.totalRequests ?? data.total ?? 0);
-        const blocked = Number(data.blocked_requests ?? data.blockedRequests ?? data.blocked ?? 0);
+        const blocked = Number(data.blocked_count ?? data.blocked_requests ?? data.blockedRequests ?? data.blocked ?? 0);
         const allowed = Number(
-          data.allowed_requests ?? data.allowedRequests ?? data.allowed ?? Math.max(0, total - blocked)
+          data.allowed_count ?? data.allowed_requests ?? data.allowedRequests ?? data.allowed ?? Math.max(0, total - blocked)
         );
         const rawRate = data.block_rate ?? data.blockRate;
         const blockRate = rawRate !== undefined
@@ -1705,7 +2265,7 @@
         animateCounter(els.statAllowed, "statAllowed", allowed, false);
         animateCounter(els.statBlockRate, "statBlockRate", blockRate, true);
 
-        renderThreatTypes(data.threat_types ?? data.threatTypes ?? data.top_threats ?? {});
+        renderThreatTypes(data.top_threat_types ?? data.threat_types ?? data.threatTypes ?? data.top_threats ?? {});
         renderSystemInfo(data);
       }
 
@@ -1713,7 +2273,7 @@
         let entries = [];
         if (Array.isArray(rawThreats)) {
           entries = rawThreats.map((item) => ({
-            name: item.type ?? item.name ?? item.category ?? "Unknown",
+            name: item.threat_type ?? item.type ?? item.name ?? item.category ?? "Unknown",
             count: Number(item.count ?? item.value ?? 0)
           }));
         } else if (rawThreats && typeof rawThreats === "object") {
@@ -1791,9 +2351,13 @@
           .map((ev) => {
             const time = formatEventTime(ev.timestamp ?? ev.time ?? ev.created_at);
             const ip = escapeHtml(ev.ip ?? ev.client_ip ?? ev.source_ip ?? "0.0.0.0");
-            const path = escapeHtml(ev.path ?? ev.url ?? ev.endpoint ?? "/");
-            const method = escapeHtml(String(ev.method ?? "GET").toUpperCase());
-            const score = normalizeScore(ev.score ?? ev.risk_score ?? ev.threat_score ?? 0);
+            const path = escapeHtml(ev.request_path ?? ev.path ?? ev.url ?? ev.endpoint ?? "/");
+            const method = escapeHtml(String(ev.method ?? ev.details?.method ?? "POST").toUpperCase());
+            const sevMap = { CRITICAL: 95, HIGH: 82, MEDIUM: 62, LOW: 12 };
+            const rawScore = ev.score ?? ev.risk_score ?? ev.threat_score ?? ev.details?.risk_score;
+            const score = rawScore !== undefined
+              ? normalizeScore(rawScore)
+              : (sevMap[String(ev.severity || "LOW").toUpperCase()] ?? 15);
             const rawAction = String(ev.action ?? ev.decision ?? "ALLOW").toUpperCase();
 
             let badgeClass = "badge-allow";
@@ -1834,7 +2398,7 @@
             ? payload.agents
             : [];
 
-        state.agents = rawList.slice(0, 5);
+        state.agents = rawList.slice(0, 6);
 
         if (state.agents.length === 0) {
           els.agentsGrid.innerHTML = `<div class="empty-state">No inspection agents reported.</div>`;
@@ -1848,7 +2412,7 @@
           .map((agent, idx) => {
             const name = escapeHtml(agent.name ?? agent.agent ?? agent.id ?? `Agent-${idx + 1}`);
             const statusStr = String(agent.status ?? agent.health ?? agent.state ?? "online").toLowerCase();
-            const avgMsRaw = agent.avg_ms ?? agent.latency_ms ?? agent.avg_latency ?? 0;
+            const avgMsRaw = agent.avg_response_time_ms ?? agent.avg_ms ?? agent.latency_ms ?? agent.avg_latency ?? 0;
             const avgMs = Number.isFinite(Number(avgMsRaw)) ? Number(avgMsRaw).toFixed(1) : "0.0";
 
             let dotClass = "online";
@@ -1939,7 +2503,7 @@
 
       async function fetchAgents() {
         try {
-          const data = await requestJson("/dashboard/agents");
+          const data = await requestJson("/dashboard/agents/health");
           setEndpointStatus("agents", true);
           renderAgents(data);
           return data;
@@ -1947,6 +2511,358 @@
           setEndpointStatus("agents", false);
           console.error("fetchAgents error:", err);
           return null;
+        }
+      }
+
+      /* =====================================================================
+         Potential Risks, Predictions & LLM/RAG Remediation Functions
+         ===================================================================== */
+      function renderSimpleMarkdown(mdText) {
+        const safe = escapeHtml(String(mdText || ""));
+        return safe
+          .replace(/^### (.+)$/gm, '<div style="font-weight:800;color:#ddd6fe;margin:8px 0 4px;">$1</div>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#f9fafb;">$1</strong>')
+          .replace(/`([^`]+)`/g, '<code style="background:rgba(124,58,237,0.18);padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:0.78em;">$1</code>')
+          .replace(/\n/g, "<br>");
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("Copied fix snippet to clipboard.", "success"),
+            () => showToast("Copy failed — select manually.", "warning")
+          );
+        } else {
+          showToast("Clipboard API unavailable.", "warning");
+        }
+      }
+
+      function renderRisks(assessment) {
+        state.riskAssessment = assessment;
+        const score = Number(assessment.overall_risk_score ?? 0);
+        const grade = String(assessment.posture_grade ?? "MODERATE");
+        const sevCounts = assessment.severity_breakdown || {};
+        const chains = Array.isArray(assessment.active_attack_chains) ? assessment.active_attack_chains : [];
+        const engine = assessment.llm_engine || {};
+
+        els.postureScore.textContent = `${score} / 100`;
+        els.postureGrade.textContent = grade;
+        els.postureGrade.className = "sev-badge " + (
+          score >= 85 ? "CRITICAL" : score >= 70 ? "HIGH" : score >= 50 ? "MEDIUM" : "LOW"
+        );
+        els.postureRiskCount.textContent = String(assessment.total_potential_risks ?? 0);
+        els.postureCritSummary.textContent = `${sevCounts.CRITICAL || 0} Critical · ${sevCounts.HIGH || 0} High`;
+        els.postureChainsCount.textContent = String(chains.length);
+        els.postureTopVector.textContent = chains[0]?.predicted_next_action
+          ? `Next: ${chains[0].predicted_next_action.slice(0, 36)}...`
+          : "No active chains";
+
+        const isExternalLlm = Boolean(engine.external_llm_configured);
+        els.ragEngineBadge.textContent = isExternalLlm
+          ? `LLM (${String(engine.provider || "API").toUpperCase()}) + RAG`
+          : "LOCAL RAG SYNTHESIS";
+        els.ragPlaybooksCount.textContent = `${engine.knowledge_base_docs || 14} playbooks`;
+        els.copilotModeBadge.textContent = isExternalLlm ? `LLM + RAG (${engine.model})` : "HYBRID RAG ENGINE";
+
+        const allRisks = Array.isArray(assessment.risks) ? assessment.risks : [];
+        const filtered = state.riskSeverityFilter === "ALL"
+          ? allRisks
+          : allRisks.filter((r) => String(r.severity).toUpperCase() === state.riskSeverityFilter);
+
+        els.riskCountBadge.textContent = `${filtered.length} RISKS`;
+
+        if (filtered.length === 0) {
+          els.risksList.innerHTML = `<div class="empty-state">No potential risks match severity filter '${escapeHtml(state.riskSeverityFilter)}'.</div>`;
+        } else {
+          els.risksList.innerHTML = filtered.map((r) => {
+            const pred = r.prediction || {};
+            const eps = (r.affected_endpoints || []).map((ep) => `<span class="meta-tag">${escapeHtml(ep)}</span>`).join("");
+            const ips = (r.source_ips || []).slice(0, 3).map((ip) => `<span class="meta-tag">IP: ${escapeHtml(ip)}</span>`).join("");
+            return `
+              <div class="risk-item sev-${escapeHtml(r.severity)}">
+                <div class="risk-head">
+                  <div>
+                    <div class="risk-title">${escapeHtml(r.risk_id)} · ${escapeHtml(r.title)}</div>
+                    <div class="risk-meta-tags">
+                      <span class="meta-tag">${escapeHtml(r.cwe_id)}</span>
+                      <span class="meta-tag">${escapeHtml(r.owasp_id)}</span>
+                      <span class="meta-tag">Stage: ${escapeHtml(r.attack_chain_stage)}</span>
+                      ${eps}${ips}
+                    </div>
+                  </div>
+                  <div style="text-align:right;flex-shrink:0;">
+                    <span class="sev-badge ${escapeHtml(r.severity)}">${escapeHtml(r.severity)} · ${escapeHtml(r.risk_score)}/100</span>
+                    <div style="font-size:0.72rem;color:var(--text-secondary);margin-top:4px;">Likelihood ${escapeHtml(r.likelihood_pct)}%</div>
+                  </div>
+                </div>
+                <div class="forecast-box">
+                  <strong>🔮 Predicted Next Vector (${escapeHtml(pred.probability_pct || 70)}% · ${escapeHtml(pred.time_horizon || "Near-term")}):</strong>
+                  ${escapeHtml(pred.next_predicted_vector || "Escalated probing")}
+                </div>
+                <div class="risk-footer">
+                  <span style="font-size:0.76rem;color:var(--text-secondary);">Evidence: ${escapeHtml(r.evidence_count)} signal(s) · Fix: ${escapeHtml(r.how_to_fix?.code_fix_title || "Playbook")}</span>
+                  <button type="button" class="btn btn-sm btn-primary risk-detail-btn" data-risk-id="${escapeHtml(r.risk_id)}">🛠️ View Fix &amp; RAG Analysis</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          els.risksList.querySelectorAll(".risk-detail-btn").forEach((btn) => {
+            btn.addEventListener("click", () => openRiskModal(btn.dataset.riskId));
+          });
+        }
+
+        if (chains.length === 0) {
+          els.attackChainsList.innerHTML = `<div class="empty-state">No active attacker trajectories detected.</div>`;
+        } else {
+          els.attackChainsList.innerHTML = chains.slice(0, 4).map((c) => `
+            <div class="chain-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                <strong class="mono">${escapeHtml(c.ip)}</strong>
+                <span class="sev-badge ${escapeHtml(c.escalation_risk)}">${escapeHtml(c.probability)}% PROB</span>
+              </div>
+              <div style="color:var(--text-secondary);margin-bottom:4px;">Seen: ${escapeHtml((c.observed_vectors || []).join(", "))}</div>
+              <div style="color:#ddd6fe;"><strong>Next:</strong> ${escapeHtml(c.predicted_next_action)}</div>
+              <div style="color:var(--cyan);margin-top:4px;font-size:0.73rem;">→ ${escapeHtml(c.recommended_action)}</div>
+            </div>
+          `).join("");
+        }
+      }
+
+      async function fetchRisks() {
+        try {
+          const data = await requestJson("/dashboard/risks");
+          setEndpointStatus("risks", true);
+          renderRisks(data);
+          return data;
+        } catch (err) {
+          setEndpointStatus("risks", false);
+          console.error("fetchRisks error:", err);
+          return null;
+        }
+      }
+
+      function renderRiskModalContent(risk, deepRemediation = null) {
+        const fix = risk.how_to_fix || {};
+        const steps = deepRemediation?.remediation_steps || fix.steps || [];
+        const codeTitle = deepRemediation?.code_fix_title || fix.code_fix_title || "Recommended Fix";
+        const codeText = deepRemediation?.code_fix || fix.code_fix || "";
+        const verifyCmd = deepRemediation?.verification_command || fix.verification_command || "";
+        const citations = deepRemediation?.rag_citations || risk.rag_citations || [];
+        const evidence = risk.sample_evidence || [];
+
+        const aiSection = deepRemediation
+          ? `<div style="margin-bottom:14px;padding:12px;border-radius:10px;background:rgba(124,58,237,0.12);border:1px solid rgba(124,58,237,0.35);">
+               <div style="font-size:0.74rem;font-weight:700;color:#c4b5fd;margin-bottom:6px;">🤖 ${escapeHtml(deepRemediation.mode.toUpperCase())} (${escapeHtml(deepRemediation.model)})</div>
+               <div style="font-size:0.83rem;line-height:1.55;">${renderSimpleMarkdown(deepRemediation.ai_analysis_markdown)}</div>
+             </div>`
+          : "";
+
+        els.riskModalBody.innerHTML = `
+          ${aiSection}
+          <div style="display:grid;gap:12px;">
+            <div>
+              <div class="posture-label">Root Cause</div>
+              <div style="font-size:0.84rem;color:var(--text-primary);margin-top:3px;">${escapeHtml(risk.root_cause)}</div>
+            </div>
+            <div class="forecast-box" style="margin:0;">
+              <strong>🔮 Predictive Forecast (${escapeHtml(risk.prediction?.probability_pct)}% · ${escapeHtml(risk.prediction?.time_horizon)}):</strong>
+              ${escapeHtml(risk.prediction?.next_predicted_vector)}
+              <div style="margin-top:4px;color:var(--text-secondary);">Projected Impact: ${escapeHtml(risk.prediction?.projected_impact)}</div>
+            </div>
+            ${evidence.length ? `<div>
+              <div class="posture-label">Observed Evidence (${evidence.length})</div>
+              <ul class="fix-steps">${evidence.map((e) => `<li class="mono" style="font-size:0.76rem;color:#fca5a5;">${escapeHtml(e)}</li>`).join("")}</ul>
+            </div>` : ""}
+            <div>
+              <div class="posture-label">How To Fix It — Step-by-Step</div>
+              <ol class="fix-steps">${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>
+            </div>
+            <div>
+              <div class="posture-label">${escapeHtml(codeTitle)}</div>
+              <div class="code-block-wrap">
+                <button type="button" class="copy-btn" id="modalCopyCodeBtn">Copy Code</button>
+                <pre class="code-block">${escapeHtml(codeText)}</pre>
+              </div>
+            </div>
+            ${verifyCmd ? `<div>
+              <div class="posture-label">Verification Command</div>
+              <div class="code-block-wrap">
+                <button type="button" class="copy-btn" id="modalCopyVerifyBtn">Copy</button>
+                <pre class="code-block">${escapeHtml(verifyCmd)}</pre>
+              </div>
+            </div>` : ""}
+            <div>
+              <div class="posture-label">RAG Knowledge Sources Retrieved</div>
+              <div class="citation-row">
+                ${citations.map((c) => `<span class="citation-chip">[${escapeHtml(c.doc_id)}] ${escapeHtml(c.title)} · sim ${(Number(c.similarity_score || 0) * 100).toFixed(0)}%</span>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const copyBtn = $("modalCopyCodeBtn");
+        if (copyBtn) copyBtn.addEventListener("click", () => copyText(codeText));
+        const verifyBtn = $("modalCopyVerifyBtn");
+        if (verifyBtn) verifyBtn.addEventListener("click", () => copyText(verifyCmd));
+      }
+
+      function openRiskModal(riskId) {
+        const risks = state.riskAssessment?.risks || [];
+        const risk = risks.find((r) => r.risk_id === riskId);
+        if (!risk) return;
+        state.activeRiskId = riskId;
+        els.riskModalTitle.textContent = `${risk.risk_id} — ${risk.title}`;
+        els.riskModalSubtitle.textContent = `${risk.severity} (${risk.risk_score}/100) · ${risk.cwe_id} · ${risk.owasp_id} · Endpoints: ${(risk.affected_endpoints || []).join(", ")}`;
+        els.riskModalAutoMitigateBtn.style.display = (risk.unblocked_ips && risk.unblocked_ips.length > 0) ? "inline-flex" : "none";
+        renderRiskModalContent(risk, null);
+        els.riskModalBackdrop.classList.add("open");
+      }
+
+      function closeRiskModal() {
+        els.riskModalBackdrop.classList.remove("open");
+      }
+
+      async function runDeepRemediate(autoMitigate = false) {
+        if (!state.activeRiskId) return;
+        const risks = state.riskAssessment?.risks || [];
+        const risk = risks.find((r) => r.risk_id === state.activeRiskId);
+        if (!risk) return;
+
+        els.riskModalDeepAnalyzeBtn.disabled = true;
+        els.riskModalAutoMitigateBtn.disabled = true;
+        showToast(autoMitigate ? "Applying RAG mitigation & blacklisting IPs..." : "Running LLM + RAG deep analysis...", "info");
+        try {
+          const res = await requestJson(`/dashboard/risks/${encodeURIComponent(state.activeRiskId)}/remediate`, {
+            method: "POST",
+            body: JSON.stringify({ auto_mitigate: autoMitigate })
+          });
+          renderRiskModalContent(risk, res);
+          if (autoMitigate) {
+            const count = (res.auto_mitigated_ips || []).length;
+            showToast(count > 0 ? `Blacklisted ${count} attacker IP(s).` : "All offending IPs already mitigated.", "success");
+            refreshAll(false);
+          } else {
+            showToast("AI remediation plan ready.", "success");
+          }
+        } catch (err) {
+          showToast(`Remediation failed: ${err.message}`, "error");
+        } finally {
+          els.riskModalDeepAnalyzeBtn.disabled = false;
+          els.riskModalAutoMitigateBtn.disabled = false;
+        }
+      }
+
+      async function askCopilot(questionText) {
+        const q = questionText.trim();
+        if (!q) return;
+        els.copilotSubmitBtn.disabled = true;
+        els.copilotOutput.innerHTML = `<div class="empty-state">Retrieving RAG playbooks &amp; generating AI response...</div>`;
+        try {
+          const res = await requestJson("/dashboard/rag/ask", {
+            method: "POST",
+            body: JSON.stringify({ question: q, top_k: 3 })
+          });
+          const citationsHtml = (res.rag_citations || []).map(
+            (c) => `<span class="citation-chip">[${escapeHtml(c.doc_id)}] ${escapeHtml(c.title)} · ${(Number(c.similarity_score || 0) * 100).toFixed(0)}%</span>`
+          ).join("");
+          els.copilotOutput.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="rag-mode-pill">${escapeHtml(res.mode)} · ${escapeHtml(res.model)}</span>
+            </div>
+            <div>${renderSimpleMarkdown(res.answer)}</div>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" id="copilotCopyBtn">Copy Fix</button>
+              <pre class="code-block">${escapeHtml(res.recommended_code_fix || "")}</pre>
+            </div>
+            <div class="citation-row">${citationsHtml}</div>
+          `;
+          const copyBtn = $("copilotCopyBtn");
+          if (copyBtn) copyBtn.addEventListener("click", () => copyText(res.recommended_code_fix || ""));
+        } catch (err) {
+          els.copilotOutput.innerHTML = `<div style="color:var(--red);">Copilot request failed: ${escapeHtml(err.message)}</div>`;
+        } finally {
+          els.copilotSubmitBtn.disabled = false;
+        }
+      }
+
+      async function predictScenario(e) {
+        e.preventDefault();
+        els.predictSubmitBtn.disabled = true;
+        els.predictOutput.style.display = "block";
+        els.predictOutput.innerHTML = `<div class="empty-state">Running predictive threat model + RAG retrieval...</div>`;
+        try {
+          const res = await requestJson("/dashboard/risks/predict", {
+            method: "POST",
+            body: JSON.stringify({
+              method: els.predMethod.value,
+              endpoint: els.predEndpoint.value.trim() || "/",
+              payload: els.predPayload.value,
+              notes: els.predNotes.value
+            })
+          });
+          const fixes = (res.recommended_fixes || []).map((f) => `<li>${escapeHtml(f)}</li>`).join("");
+          const traj = (res.predicted_attack_trajectory || []).map((t) => `<li>${escapeHtml(t)}</li>`).join("");
+          els.predictOutput.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+              <strong>Predicted: ${escapeHtml(res.primary_threat_category)}</strong>
+              <span class="sev-badge ${escapeHtml(res.predicted_severity)}">${escapeHtml(res.predicted_severity)} · ${escapeHtml(res.predicted_risk_score)}/100</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:8px;">${escapeHtml(res.cwe_id)} · ${escapeHtml(res.owasp_id)} · Signals: ${escapeHtml((res.detected_signals || []).join(", "))}</div>
+            <div class="posture-label">Predicted Attack Trajectory</div>
+            <ul class="fix-steps">${traj}</ul>
+            <div class="posture-label">How To Fix</div>
+            <ol class="fix-steps">${fixes}</ol>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" id="predictCopyBtn">Copy Fix</button>
+              <pre class="code-block">${escapeHtml(res.code_fix || "")}</pre>
+            </div>
+          `;
+          const copyBtn = $("predictCopyBtn");
+          if (copyBtn) copyBtn.addEventListener("click", () => copyText(res.code_fix || ""));
+        } catch (err) {
+          els.predictOutput.innerHTML = `<div style="color:var(--red);">Prediction failed: ${escapeHtml(err.message)}</div>`;
+        } finally {
+          els.predictSubmitBtn.disabled = false;
+        }
+      }
+
+      async function searchKnowledgeBase(query = "") {
+        try {
+          const url = query.trim()
+            ? `/dashboard/rag/knowledge-base?q=${encodeURIComponent(query.trim())}`
+            : "/dashboard/rag/knowledge-base";
+          const res = await requestJson(url);
+          const list = res.playbooks || [];
+          els.kbResults.innerHTML = list.map((pb) => `
+            <div class="risk-item">
+              <div class="risk-head" style="margin-bottom:4px;">
+                <div class="risk-title">[${escapeHtml(pb.doc_id)}] ${escapeHtml(pb.title)}</div>
+                ${pb.similarity_score !== undefined ? `<span class="rag-mode-pill">${(Number(pb.similarity_score) * 100).toFixed(0)}% match</span>` : `<span class="meta-tag">${escapeHtml(pb.cwe_id)}</span>`}
+              </div>
+              <div style="font-size:0.77rem;color:var(--text-secondary);margin-bottom:6px;">${escapeHtml(pb.root_cause)}</div>
+              <div style="font-size:0.75rem;color:#c4b5fd;">Fix: ${escapeHtml(pb.code_fix_title)} (${escapeHtml(pb.owasp_id)})</div>
+            </div>
+          `).join("");
+        } catch (err) {
+          els.kbResults.innerHTML = `<div style="color:var(--red);">Failed to load playbooks: ${escapeHtml(err.message)}</div>`;
+        }
+      }
+
+      async function simulateThreat() {
+        const preset = els.simulatePreset.value;
+        els.btnSimulateThreat.disabled = true;
+        try {
+          await requestJson("/dashboard/events/simulate", {
+            method: "POST",
+            body: JSON.stringify({ preset })
+          });
+          showToast(`Simulated '${preset}' attack event — updating risk predictions.`, "warning");
+          await refreshAll(false);
+        } catch (err) {
+          showToast(`Simulation failed: ${err.message}`, "error");
+        } finally {
+          els.btnSimulateThreat.disabled = false;
         }
       }
 
@@ -2015,13 +2931,16 @@
         }
 
         const isBlock = state.ipActionMode === "block";
-        const endpoint = isBlock ? "/dashboard/block" : "/dashboard/whitelist";
+        const endpoint = isBlock ? "/dashboard/blacklist" : "/dashboard/whitelist";
+        const bodyPayload = isBlock
+          ? { ip, reason: reason || undefined }
+          : { ip_or_cidr: ip, description: reason || undefined };
 
         els.ipModalSubmit.disabled = true;
         try {
           await requestJson(endpoint, {
             method: "POST",
-            body: JSON.stringify({ ip, reason: reason || undefined })
+            body: JSON.stringify(bodyPayload)
           });
           closeIpModal();
           showToast(
@@ -2030,6 +2949,7 @@
           );
           fetchStats();
           fetchEvents();
+          fetchRisks();
         } catch (err) {
           setEndpointStatus("stats", false);
           els.ipFormError.textContent = `Request failed: ${err.message}`;
@@ -2045,6 +2965,7 @@
         const report = {
           generated_at: new Date().toISOString(),
           summary: state.stats || {},
+          risk_assessment: state.riskAssessment || {},
           agents: state.agents || [],
           recent_events: state.events || []
         };
@@ -2068,13 +2989,13 @@
       /* Manual Refresh */
       async function refreshAll(manual = false) {
         els.refreshIcon.classList.add("spin");
-        await Promise.all([fetchStats(), fetchEvents(), fetchAgents()]);
+        await Promise.all([fetchStats(), fetchEvents(), fetchAgents(), fetchRisks()]);
         els.refreshIcon.classList.remove("spin");
 
         if (manual) {
           const anyDown = Object.values(state.endpointHealth).some((v) => !v);
           showToast(
-            anyDown ? "Refresh attempted — server offline." : "Telemetry synchronized.",
+            anyDown ? "Refresh attempted — server offline." : "Telemetry & risk predictions synchronized.",
             anyDown ? "error" : "success"
           );
         }
@@ -2091,6 +3012,7 @@
         state.timers.stats = setInterval(() => {
           fetchStats();
           fetchAgents();
+          fetchRisks();
         }, state.config.statsIntervalMs);
       }
 
@@ -2153,10 +3075,67 @@
         showToast("Settings restored to defaults.", "info");
       });
 
+      /* Risk Filters, Tabs, Copilot, Predictor, Modal Bindings */
+      els.riskSeverityFilters.querySelectorAll(".filter-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          els.riskSeverityFilters.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          state.riskSeverityFilter = pill.dataset.sev || "ALL";
+          if (state.riskAssessment) renderRisks(state.riskAssessment);
+        });
+      });
+
+      els.btnSimulateThreat.addEventListener("click", simulateThreat);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          const pane = $(`tab-${tab}`);
+          if (pane) pane.classList.add("active");
+          if (tab === "kb" && els.kbResults.querySelector(".empty-state")) {
+            searchKnowledgeBase("");
+          }
+        });
+      });
+
+      document.querySelectorAll(".prompt-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const q = chip.dataset.q || "";
+          els.copilotInput.value = q;
+          askCopilot(q);
+        });
+      });
+
+      els.copilotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        askCopilot(els.copilotInput.value);
+      });
+
+      els.predictForm.addEventListener("submit", predictScenario);
+      els.kbSearchBtn.addEventListener("click", () => searchKnowledgeBase(els.kbSearchInput.value));
+      els.kbSearchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          searchKnowledgeBase(els.kbSearchInput.value);
+        }
+      });
+
+      els.riskModalClose.addEventListener("click", closeRiskModal);
+      els.riskModalCloseBtn.addEventListener("click", closeRiskModal);
+      els.riskModalDeepAnalyzeBtn.addEventListener("click", () => runDeepRemediate(false));
+      els.riskModalAutoMitigateBtn.addEventListener("click", () => runDeepRemediate(true));
+      els.riskModalBackdrop.addEventListener("click", (e) => {
+        if (e.target === els.riskModalBackdrop) closeRiskModal();
+      });
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           closeIpModal();
           closeSettingsModal();
+          closeRiskModal();
         }
       });
 
@@ -2164,11 +3143,13 @@
       window.fetchStats = fetchStats;
       window.fetchEvents = fetchEvents;
       window.fetchAgents = fetchAgents;
+      window.fetchRisks = fetchRisks;
 
       /* Boot */
       updateClock();
       setInterval(updateClock, 1000);
       refreshAll(false);
+      searchKnowledgeBase("");
       startPolling();
     })();
   </script>
