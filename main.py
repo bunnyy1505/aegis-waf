@@ -319,6 +319,32 @@ except ImportError:
                     body=body_text,
                 )
                 decision = await firewall_engine.inspect(context)
+                if _real_event_store is not None and _DashboardEvent is not None:
+                    is_block = decision.verdict == SecurityVerdict.BLOCK
+                    rule = decision.rule_id or ""
+                    threat_type = None
+                    if is_block:
+                        if "INJECTION" in rule:
+                            threat_type = "PROMPT_INJECTION"
+                        elif "PII" in rule or "DATA_LEAKAGE" in rule:
+                            threat_type = "PII_LEAK"
+                        elif "ANOMALY" in rule:
+                            threat_type = "ANOMALY"
+                        else:
+                            threat_type = "POLICY_VIOLATION"
+                    await _real_event_store.add_event(
+                        _DashboardEvent(
+                            client_ip=context.client_ip or "127.0.0.1",
+                            action="BLOCK" if is_block else "ALLOW",
+                            threat_type=threat_type,
+                            severity="CRITICAL" if decision.risk_score >= 0.9 else ("HIGH" if is_block else "LOW"),
+                            target_agent="prompt-injection-guard" if "INJECTION" in rule else "pii-sanitizer-agent",
+                            request_path=path,
+                            rule_triggered=rule if is_block else None,
+                            payload_summary=(decision.reason or "")[:200],
+                            details={"method": request.method, "risk_score": decision.risk_score},
+                        )
+                    )
                 if decision.verdict == SecurityVerdict.BLOCK:
                     raise BlockedRequestException(
                         reason=decision.reason,
@@ -354,6 +380,18 @@ except ImportError:
                 {"id": "DATA_LEAKAGE_SECRET_EXPOSURE", "action": "BLOCK", "type": "Secret Exposure Protection"},
             ]
         }
+
+
+try:
+    from dashboard.api import (
+        FirewallEvent as _DashboardEvent,
+        event_store as _real_event_store,
+        router as _real_dashboard_router,
+    )
+except ImportError:  # pragma: no cover
+    _DashboardEvent = None  # type: ignore
+    _real_event_store = None
+    _real_dashboard_router = None
 
 
 # =============================================================================
@@ -530,11 +568,14 @@ def create_application() -> FastAPI:
     # -------------------------------------------------------------------------
     # Mount Dashboard Router
     # -------------------------------------------------------------------------
-    app.include_router(
-        dashboard_router,
-        prefix="/dashboard",
-        tags=["Dashboard"],
-    )
+    if _real_dashboard_router is not None:
+        app.include_router(_real_dashboard_router)
+    else:
+        app.include_router(
+            dashboard_router,
+            prefix="/dashboard",
+            tags=["Dashboard"],
+        )
 
     # -------------------------------------------------------------------------
     # Example Protected and Public API Routes
