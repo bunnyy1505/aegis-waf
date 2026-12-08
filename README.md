@@ -1,293 +1,312 @@
 # 🛡️ AegisWAF
 
-A firewall built on top of FastAPI that runs 7 security checks on every request — all at the same time — before deciding whether to let it through, challenge it, or drop it.
+An asynchronous, agentic AI Web Application Firewall and predictive threat-remediation dashboard built on FastAPI.
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![RAG + LLM](https://img.shields.io/badge/AI-Hybrid%20RAG%20%2B%20LLM-7c3aed.svg)](./intelligence/rag_advisor.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg?logo=docker&logoColor=white)](./docker-compose.yml)
 
 ---
 
-I built this because most WAF solutions are either too expensive, too complex to self-host, or just a dumb list of regex patterns that bad actors know how to dodge. AegisWAF uses a small team of independent agents — each one looking for something different — and combines their scores into a final decision. It sits in front of your app as middleware, so your routes don't need to change at all.
+## Overview
+
+Most lightweight firewalls rely on static regex lists that attackers easily bypass with encoding, multi-turn prompt framing, or slow reconnaissance. **AegisWAF** combines:
+
+1. **Concurrent Multi-Agent Inspection** — Every incoming HTTP request is evaluated across specialized security agents (payload signatures, ML n-gram/entropy scoring, JWT security checks, honeypot traps, multi-dimensional rate limiting, bot fingerprinting, and statistical anomaly detection).
+2. **Predictive Risk & Attack-Chain Forecasting** — Correlates live firewall telemetry, targeted endpoints, and configuration posture to score potential risks (`0–100`), map CWE/OWASP classifications, and predict each attacker's likely next move.
+3. **Hybrid RAG + LLM Remediation Advisor** — Retrieves grounded remediation playbooks (`KB-001`–`KB-014`) via TF-IDF cosine + BM25 search and pairs them with OpenAI, Anthropic, Gemini, local Ollama, or zero-key **Local RAG Synthesis** to generate step-by-step fix instructions, copyable code patches, and verification commands.
 
 ---
 
-## What it actually does
-
-When a request comes in, 7 agents fire at the same time (via `asyncio.gather`). Each one scores the request from 0 to 1. Those scores get weighted and combined. If the result is above your block threshold, the request never reaches your app.
+## Architecture
 
 ```
-Incoming request
-       │
-       ▼
-  Middleware  (extracts IP, headers, body, UA, path)
-       │
-  ┌────┴──────────────────────────────────────────────┐
-  │         7 agents run concurrently                 │
-  │                                                   │
-  │  ThreatAnalyzer   MLThreatAgent    JWTAgent        │
-  │  HoneypotAgent    RateLimiter      BotDetector    │
-  │                   AnomalyDetector                 │
-  └────────────────────────┬──────────────────────────┘
-                           │
-                    Score aggregator
-                           │
-              ┌────────────┼────────────┐
-              ▼            ▼            ▼
-            ALLOW      CHALLENGE      BLOCK
-           (pass)      (429)          (403)
+                         ┌───────────────────────────┐
+                         │   Incoming HTTP Request   │
+                         └─────────────┬─────────────┘
+                                       │
+                                       ▼
+                         ┌───────────────────────────┐
+                         │   AIFirewallMiddleware    │
+                         │ (IP, Headers, Body, Path) │
+                         └─────────────┬─────────────┘
+                                       │
+         ┌──────────────┬──────────────┼──────────────┬──────────────┐
+         ▼              ▼              ▼              ▼              ▼
+  ThreatAnalyzer  MLThreatAgent    JWTAgent     HoneypotAgent   RateLimiter
+  (SQLi/XSS/RCE)  (N-gram/Entropy) (alg:none)   (Decoy Traps)  & BotDetector
+         │              │              │              │              │
+         └──────────────┴──────────────┼──────────────┴──────────────┘
+                                       │
+                                       ▼
+                         ┌───────────────────────────┐
+                         │   Risk Score Aggregator   │
+                         └──┬──────────┬──────────┬──┘
+                            │          │          │
+                            ▼          ▼          ▼
+                          ALLOW    CHALLENGE    BLOCK
+                          (200)      (429)      (403)
+                                       │
+                                       ▼
+                ┌────────────────────────────────────────────┐
+                │   Telemetry Store + Predictive RAG Engine  │
+                │  • Live Dashboard (/dashboard)             │
+                │  • Attack-Chain Forecasting & Risk Scoring │
+                │  • Hybrid TF-IDF/BM25 Playbook Retrieval   │
+                │  • LLM / Local RAG Remediation & Copilot   │
+                └────────────────────────────────────────────┘
 ```
 
-The response always gets a few extra headers: `X-Firewall-Score`, `X-Firewall-Action`, `X-Request-ID`. Useful for debugging.
+---
+
+## Key Capabilities
+
+### 🛡️ Defense & Detection Modules
+- **Payload & Exploit Inspection (`ThreatAnalyzerAgent` & `ThreatIntelDB`)**: Detects SQL injection, XSS, path traversal, OS command injection, SSRF, and CSRF with multi-pass decoding.
+- **Zero-Dependency ML Ensemble (`MLThreatAgent`)**: Combines character 3-gram cosine anomaly scoring, Shannon entropy classification, and an 18-feature weighted linear classifier with async online feedback updates.
+- **JWT Security Auditing (`JWTSecurityAgent`)**: Flags `alg:none` bypasses, RS256/HS256 algorithm confusion hints, claim privilege escalation (`admin: true`, `is_superuser: true`), oversized JWT bombs, missing `exp`/`iat`, and injected claim characters.
+- **Active Honeypot Traps (`HoneypotAgent`)**: Monitors decoy endpoints (`/.env`, `/wp-admin`, `/.git/config`, `/phpMyAdmin`, `/actuator`, `/.aws/credentials`) and escalates future risk scores for probing IPs.
+- **6-Dimensional Rate Limiting (`AdvancedRateLimiterAgent`)**: Enforces sliding-window limits per IP, per IP+path, per User-Agent group, global traffic, burst spikes (`>15 req / 2s`), and slow-drip bots.
+- **Client Fingerprinting & IP Reputation**: Detects `sqlmap`, `nikto`, `nmap`, headless scrapers, timing regularity, Tor exit nodes, and datacenter CIDRs.
+- **Prompt & Data Protection**: Guards LLM/API routes against prompt injection, jailbreaks, SSN/credit-card PII leaks, and exposed API tokens.
+
+### 🤖 Predictive Potential Risks & RAG / LLM Dashboard
+Open **`http://localhost:8000/dashboard`** for the self-contained dark-theme operations console:
+- **Overall Risk Posture Strip**: Displays aggregate Risk Score (`0–100`), Posture Grade (`A`–`F`), active attack chains, and LLM/RAG mode (`LLM + RAG` or `LOCAL RAG SYNTHESIS`).
+- **In-Detail Potential Risks & Predictions**:
+  - Filterable by severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`) with CWE, OWASP, CVSS, attack-chain stage, affected endpoints, and source IPs.
+  - Shows **Predicted Next Vector**, probability %, and estimated time horizon.
+  - **Deep-Dive Remediation Modal**: Displays root cause, observed evidence, step-by-step fix checklist, copyable Python/FastAPI/config patches, `curl` verification commands, RAG playbook citations with similarity %, and **one-click Auto-Mitigate** (blacklists unblocked attacker IPs).
+- **LLM + RAG Security Advisor (3 Tabs)**:
+  - **💬 AI Copilot**: Ask natural-language security questions grounded in live telemetry and retrieved playbooks.
+  - **🔬 Predict Scenario**: Test any endpoint, HTTP method, payload, or architecture note to forecast risks and generate fixes before deploying.
+  - **📚 RAG Playbooks**: Search all 14 indexed CWE/OWASP playbooks (`KB-001`–`KB-014`) with live hybrid similarity scores.
+- **Live Threat Simulator & Controls**: Trigger preset attack simulations (`jwt_none`, `sqli`, `rag_poison`, `ssrf`, `honeypot`, `cmdi`), block/whitelist IPs, inspect agent latency, and export JSON snapshots.
 
 ---
 
-## The agents
+## Quick Start
 
-| Agent | What it's looking for |
-|---|---|
-| **ThreatAnalyzer** | SQLi, XSS, path traversal, command injection, SSRF — classic stuff, but with recursive URL/base64 decoding so encoded payloads don't slip through |
-| **MLThreatAgent** | Uses n-gram frequency analysis, Shannon entropy, and an 18-feature scorer to catch obfuscated payloads that don't match any known pattern. Supports feedback-based weight updates |
-| **JWTAgent** | Checks tokens for `alg: none` attacks, algorithm confusion (RS256 → HS256 downgrade), `admin: true` privilege escalation in claims, JWT bombs, and missing standard fields |
-| **HoneypotAgent** | Watches for hits on fake paths like `/.env`, `/wp-admin`, `/.git/config`, `/phpMyAdmin`. Any IP that probes these gets its score permanently elevated for all future requests |
-| **AdvancedRateLimiter** | Tracks limits across 6 dimensions: per-IP, per-IP-per-path, per-user-agent group, global, burst (>15 req in 2s), and slow-drip bots (1 req/sec exactly for 30+ seconds) |
-| **BotDetector** | Looks at user-agent strings, missing browser headers (`sec-fetch-mode`, `sec-ch-ua`), HTTP version, and request timing variance. Has a list of known bad tools: sqlmap, nmap, nikto, scrapy, curl, python-requests, etc. |
-| **AnomalyDetector** | Learns a baseline for normal traffic and flags deviations — things like unusual payload size, weird parameter counts, or a sudden spike in requests to paths that never get traffic |
+### 1. Local Python (Windows PowerShell)
 
----
-
-## Getting started
-
-**Option 1 — just run it locally:**
-
-```bash
+```powershell
 git clone https://github.com/bunnyy1505/aegis-waf.git
 cd aegis-waf
 
-python -m venv .venv
-.venv\Scripts\activate        # or: source .venv/bin/activate
+# Create virtual environment (use `py` on Windows or `python3` on Linux/macOS)
+py -m venv .venv
 
+# Install dependencies
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+
+# Start the live server (automatically opens http://localhost:8000/dashboard)
+.\.venv\Scripts\python.exe main.py --server
+```
+
+On **Linux / macOS**:
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-
-# Demo mode — fires test attacks and shows results
-python main.py
-
-# Server mode — real HTTP server on port 8000
 python main.py --server
 ```
 
-**Option 2 — Docker:**
+> **Tip:** Run `python main.py` (without `--server`) to execute the 6 built-in end-to-end demonstration checks in the terminal. Pass `--no-browser` with `--server` if you don't want the browser opened automatically.
+
+### 2. Docker Compose (Full Stack: WAF + Redis + Prometheus + Grafana)
 
 ```bash
 cp .env.example .env
-docker compose up -d
+docker compose up -d --build
 ```
 
-This starts the WAF, Redis, Prometheus, and Grafana together. After a few seconds:
-- WAF: `http://localhost:8000`
-- Dashboard: `http://localhost:8000/dashboard/static/index.html`
-- Grafana: `http://localhost:3000` (admin / change_me_in_production)
-- Prometheus: `http://localhost:9090`
+Once running:
+- **Dashboard:** `http://localhost:8000/dashboard`
+- **Swagger API Docs:** `http://localhost:8000/docs`
+- **Prometheus:** `http://localhost:9090`
+- **Grafana:** `http://localhost:3000` (credentials configured in `.env`)
 
 ---
 
-## Adding it to your existing app
+## Configuring LLM + RAG Providers
 
-Three lines if you're using FastAPI:
+AegisWAF runs **out-of-the-box with zero API keys** using `local_rag_synthesis` over its hybrid TF-IDF + BM25 knowledge store (`KB-001`–`KB-014`). To pair retrieved RAG chunks with an LLM, copy `.env.example` to `.env` and configure one provider:
+
+| Mode | Environment Variables |
+|---|---|
+| **Offline RAG Synthesis (Default)** | `FIREWALL_LLM_PROVIDER=local` *(no key needed)* |
+| **OpenAI** | `FIREWALL_LLM_PROVIDER=openai`, `FIREWALL_LLM_API_KEY=sk-...`, `FIREWALL_LLM_MODEL=gpt-4o-mini` |
+| **Google Gemini** | `FIREWALL_LLM_PROVIDER=gemini`, `FIREWALL_LLM_API_KEY=AIza...`, `FIREWALL_LLM_MODEL=gemini-2.0-flash` |
+| **Anthropic Claude** | `FIREWALL_LLM_PROVIDER=anthropic`, `FIREWALL_LLM_API_KEY=sk-ant-...`, `FIREWALL_LLM_MODEL=claude-3-5-sonnet-latest` |
+| **Local Ollama (OpenAI-compatible)** | `FIREWALL_LLM_PROVIDER=openai`, `FIREWALL_LLM_BASE_URL=http://localhost:11434/v1`, `FIREWALL_LLM_MODEL=llama3.2` |
+
+If an external LLM call fails or times out, AegisWAF automatically falls back to Local RAG Synthesis so the dashboard never breaks.
+
+---
+
+## Adding Middleware to Your Own FastAPI App
 
 ```python
 from fastapi import FastAPI
-from middleware.fastapi_middleware import AIFirewallMiddleware
 from firewall.engine import FirewallEngine
+from middleware.fastapi_middleware import AIFirewallMiddleware
 
 app = FastAPI()
-engine = FirewallEngine()
+engine = FirewallEngine(
+    allow_threshold=0.3,
+    challenge_threshold=0.6,
+    block_threshold=0.8,
+)
 app.add_middleware(AIFirewallMiddleware, firewall_engine=engine)
 ```
 
-Every request is now inspected. Routes you want to skip (like `/health`) can be added to the bypass list in your `.env`.
+Every response includes diagnostic headers: `X-Firewall-Score`, `X-Firewall-Action`, and `X-Request-ID`.
 
 ---
 
-## CLI
+## CLI Management
 
-There's a CLI for managing things without touching the API directly:
+[`cli.py`](./cli.py) uses only the Python standard library to manage a running AegisWAF instance:
 
 ```bash
-python cli.py start                   # start the server
-python cli.py stats                   # print traffic stats as a table
-python cli.py events --action BLOCK   # see what got blocked recently
-python cli.py block 1.2.3.4           # immediately ban an IP
-python cli.py whitelist 10.0.0.1      # trust an IP
-python cli.py test-attack --type all  # fire sample attacks and check detection
-python cli.py report --hours 24       # generate a threat report
+python cli.py start --port 8000          # Start uvicorn server
+python cli.py demo                       # Run built-in demo checks
+python cli.py status                     # Check /api/health
+python cli.py stats                      # Print traffic & block stats table
+python cli.py events --limit 20 --action BLOCK
+python cli.py agents                     # Show agent health table
+python cli.py block 198.51.100.42 --reason "SQLi scanner"
+python cli.py unblock 198.51.100.42
+python cli.py whitelist 10.0.0.1
+python cli.py test-attack --type all     # Send synthetic attack probes
+python cli.py report --hours 24          # Generate JSON/Markdown report
 ```
 
 ---
 
-## Configuration
+## API Reference
 
-Copy `.env.example` to `.env` and change what you need. The main ones:
-
-| Variable | Default | What it does |
+| Method | Endpoint | Purpose |
 |---|---|---|
-| `FIREWALL_PORT` | `8000` | Port the server listens on |
-| `FIREWALL_BLOCK_THRESHOLD` | `0.80` | Scores above this get a 403 |
-| `FIREWALL_CHALLENGE_THRESHOLD` | `0.60` | Scores above this get a 429 |
-| `FIREWALL_RATE_LIMIT_REQUESTS` | `120` | Max requests per window per IP |
-| `FIREWALL_RATE_LIMIT_WINDOW` | `60` | Window size in seconds |
-| `FIREWALL_REDIS_URL` | `redis://localhost:6379/0` | Redis for distributed rate limiting |
-| `FIREWALL_SLACK_WEBHOOK_URL` | — | Slack alerts on high-severity blocks |
-| `FIREWALL_DISCORD_WEBHOOK_URL` | — | Same but Discord |
-| `FIREWALL_WHITELIST_IPS` | — | Comma-separated IPs that bypass everything |
-| `FIREWALL_GEO_BLOCKED_COUNTRIES` | — | ISO country codes to block entirely |
-
-The full list is in `.env.example` with explanations for each one.
+| `GET` | `/` | Redirects to `/dashboard` |
+| `GET` | `/dashboard` | Serves the live HTML Security & RAG Risk Dashboard |
+| `GET` | `/dashboard/stats` | Aggregate blocked, allowed, challenged counts, block rate, top IPs & threats |
+| `GET` | `/dashboard/events` | Recent inspected traffic events (filterable by `action`, `threat_type`, `client_ip`) |
+| `POST` | `/dashboard/events/simulate` | Simulate preset attacks (`sqli`, `rag_poison`, `ssrf`, `jwt_none`, `honeypot`, `cmdi`) |
+| `GET` | `/dashboard/agents/health` | Status, latency, and detection tallies for registered agents |
+| `GET` | `/dashboard/risks` | In-detail potential risks, posture score, and predicted attack chains |
+| `POST` | `/dashboard/risks/{risk_id}/remediate` | Generate RAG/LLM remediation plan (+ optional `auto_mitigate` IP blocking) |
+| `POST` | `/dashboard/risks/predict` | Predict potential risks & fixes for a custom endpoint/payload scenario |
+| `POST` | `/dashboard/rag/ask` | Interactive LLM + RAG Security Copilot Q&A |
+| `GET` | `/dashboard/rag/knowledge-base` | Browse or search indexed RAG security playbooks (`?q=...`) |
+| `POST` | `/dashboard/blacklist` | Immediately block an IP address |
+| `DELETE` | `/dashboard/blacklist/{ip}` | Unblock an IP address |
+| `POST` | `/dashboard/whitelist` | Whitelist an IP or CIDR network |
+| `DELETE` | `/dashboard/whitelist/{ip}` | Remove an IP or CIDR from whitelist |
+| `GET` | `/dashboard/threats/live` | Server-Sent Events (SSE) live threat stream |
+| `WS` | `/dashboard/ws` | Full-duplex WebSocket event stream |
+| `GET` | `/api/health` | Bypassed health check |
+| `GET` | `/api/users` | Sample protected `GET` route |
+| `POST` | `/api/data` | Sample protected `POST` route |
 
 ---
 
-## Dashboard
+## Core Configuration
 
-There's a live web dashboard at `/dashboard/static/index.html`. It auto-refreshes every few seconds and shows:
+See [`.env.example`](./.env.example) for the complete annotated configuration reference:
 
-- Request counts, block rate, current threats
-- A live feed of blocked requests with IPs, paths, and scores
-- Per-agent health and response times
-- Threat type breakdown
-- Quick-action buttons to block/whitelist IPs from the browser
-
-No build step needed — it's plain HTML/CSS/JS.
-
----
-
-## API endpoints
-
-| Method | Path | What it does |
+| Variable | Default | Description |
 |---|---|---|
-| `GET` | `/api/health` | Health check — bypasses the firewall |
-| `GET` | `/api/users` | Example protected route |
-| `POST` | `/api/data` | Example data endpoint |
-| `GET` | `/dashboard/stats` | Traffic stats (blocked, allowed, block rate) |
-| `GET` | `/dashboard/events` | Recent events, filterable by action |
-| `GET` | `/dashboard/agents/health` | Per-agent status and latency |
-| `POST` | `/dashboard/blacklist` | Block an IP immediately |
-| `DELETE` | `/dashboard/blacklist/{ip}` | Unblock an IP |
-| `POST` | `/dashboard/whitelist` | Trust an IP |
-| `GET` | `/dashboard/threats/live` | SSE stream of live threat events |
-| `WS` | `/dashboard/ws` | WebSocket event stream for the dashboard |
-| `GET` | `/metrics` | Prometheus metrics |
+| `FIREWALL_HOST` | `0.0.0.0` | Server bind host |
+| `FIREWALL_PORT` | `8000` | Server listen port |
+| `FIREWALL_BLOCK_THRESHOLD` | `0.80` | Score threshold for `403 BLOCK` |
+| `FIREWALL_CHALLENGE_THRESHOLD` | `0.60` | Score threshold for `429 CHALLENGE` |
+| `FIREWALL_ALLOW_THRESHOLD` | `0.30` | Score ceiling for `ALLOW` |
+| `FIREWALL_RATE_LIMIT_REQUESTS` | `120` | Requests allowed per window |
+| `FIREWALL_RATE_LIMIT_WINDOW` | `60` | Sliding window duration in seconds |
+| `FIREWALL_REDIS_URL` | `redis://localhost:6379/0` | Redis URI for distributed state |
+| `FIREWALL_SLACK_WEBHOOK_URL` | `""` | Slack webhook for threat alerts |
+| `FIREWALL_DISCORD_WEBHOOK_URL` | `""` | Discord webhook for threat alerts |
+| `FIREWALL_GEO_BLOCKED_COUNTRIES` | `""` | Comma-separated ISO country codes |
+| `FIREWALL_LLM_PROVIDER` | `auto` | `auto`, `openai`, `anthropic`, `gemini`, or `local` |
 
 ---
 
 ## Testing
 
 ```bash
-pip install pytest pytest-asyncio httpx pytest-cov
+# Run the RAG, risk prediction & dashboard integration test suite
+pytest tests/test_rag_risk_dashboard.py -v
 
-# Run everything
+# Run the full test suite
 pytest tests/ -v
 
-# With coverage
-pytest tests/ --cov=. --cov-report=term-missing
-
-# Just the agent tests
-pytest tests/test_firewall.py::TestThreatAnalyzerAgent -v
-```
-
-There's also a built-in demo that runs without needing pytest:
-
-```bash
-python main.py  # runs 6 test cases automatically
+# Run the built-in demonstration flow
+python main.py
 ```
 
 ---
 
-## What gets detected
-
-| Attack type | Which agents catch it | Severity |
-|---|---|---|
-| SQL injection | ThreatAnalyzer, MLThreatAgent | 🔴 Critical |
-| Command injection | ThreatAnalyzer, MLThreatAgent | 🔴 Critical |
-| `alg:none` JWT bypass | JWTAgent | 🔴 Critical |
-| Prompt injection | MLThreatAgent, AnomalyDetector | 🔴 Critical |
-| XSS | ThreatAnalyzer, MLThreatAgent | 🟠 High |
-| Path traversal / LFI | ThreatAnalyzer, HoneypotAgent | 🟠 High |
-| Obfuscated payloads | MLThreatAgent, AnomalyDetector | 🟠 High |
-| Credential stuffing | RateLimiter, BotDetector | 🟠 High |
-| DDoS / HTTP flood | RateLimiter, AnomalyDetector | 🟠 High |
-| Scraper / headless bot | BotDetector, RateLimiter | 🟡 Medium |
-| `.env` / `.git` probing | HoneypotAgent | 🟡 Medium → auto-ban |
-| Expired/tampered JWT | JWTAgent | 🟡 Medium |
-
----
-
-## Monitoring
-
-If you use the docker-compose setup, Prometheus scrapes `/metrics` automatically and Grafana has a pre-wired datasource. The metrics include request counts by decision, per-agent detection counts, inspection latency histograms, and active ban counts.
-
-For Slack/Discord alerts, just add your webhook URLs to `.env`. Alerts are deduplicated — if the same IP triggers the same rule twice within 60 seconds, you only get one notification.
-
----
-
-## Project layout
+## Project Layout
 
 ```
 aegis-waf/
 ├── agents/
-│   ├── core_agents.py          # ThreatAnalyzer, BotDetector, AnomalyDetector, GeoBlock
-│   ├── ml_threat_agent.py      # ML ensemble scorer with online learning
-│   ├── jwt_agent.py            # JWT security checks
-│   ├── advanced_rate_limiter.py
-│   └── honeypot_agent.py
-├── firewall/
-│   ├── engine.py               # Runs all agents, aggregates scores
-│   └── redis_cache.py          # Distributed caching and rate limit state
-├── middleware/
-│   └── fastapi_middleware.py   # Drop-in FastAPI/Starlette middleware
+│   ├── core_agents.py              # ThreatAnalyzer, RateLimiter, AnomalyDetector, GeoBlock, BotDetector
+│   ├── ml_threat_agent.py          # N-gram, Shannon entropy & 18-feature ML scorer
+│   ├── jwt_agent.py                # JWT alg:none, confusion & claim tamper checks
+│   ├── advanced_rate_limiter.py    # 6-dimensional sliding window + burst/slow-drip detection
+│   └── honeypot_agent.py           # Decoy path traps & persistent IP escalation
 ├── intelligence/
-│   ├── threat_intel.py         # SQLi/XSS/etc. pattern database
-│   ├── fingerprinting.py       # Browser/bot fingerprinting
-│   └── ip_reputation.py        # IP reputation tracking
+│   ├── rag_advisor.py              # Hybrid TF-IDF/BM25 RAG store, RiskPredictor & LLMSecurityAdvisor
+│   ├── threat_intel.py             # SQLi, XSS, LFI, command injection regex DB
+│   ├── fingerprinting.py           # Browser/bot header & timing fingerprinting
+│   └── ip_reputation.py            # Tor exit, datacenter classification & reputation decay
+├── firewall/
+│   ├── engine.py                   # Async concurrent agent orchestrator & aggregator
+│   └── redis_cache.py              # Redis decision cache & distributed rate state
+├── middleware/
+│   └── fastapi_middleware.py       # Drop-in Starlette/FastAPI inspection middleware
 ├── dashboard/
-│   ├── api.py                  # Dashboard REST + WebSocket API
-│   └── static/index.html       # Live web dashboard
+│   ├── api.py                      # Telemetry, risks, RAG/LLM & WebSocket/SSE routes
+│   └── static/index.html           # Live operations & AI remediation web dashboard
 ├── alerting/
-│   └── webhook_alerts.py       # Slack/Discord notifications
+│   └── webhook_alerts.py           # Async Slack, Discord & generic webhook alerter
 ├── reports/
-│   └── threat_reporter.py      # JSON + Markdown report generation
+│   └── threat_reporter.py          # Scheduled JSON & Markdown threat reports
 ├── monitoring/
-│   ├── metrics.py              # Prometheus exporter
-│   └── prometheus.yml
-├── config/settings.py
-├── main.py
-├── cli.py
-├── Dockerfile
-├── docker-compose.yml
-└── tests/
+│   ├── metrics.py                  # Stdlib Prometheus text-format metrics exporter
+│   └── prometheus.yml              # Prometheus scrape config
+├── config/settings.py              # Pydantic settings (`FIREWALL_*` env vars)
+├── tests/
+│   ├── test_firewall.py            # Agent, engine & middleware tests
+│   └── test_rag_risk_dashboard.py  # RAG retrieval, risk prediction & dashboard API tests
+├── main.py                         # FastAPI app factory, demo mode & uvicorn runner
+├── cli.py                          # Stdlib management CLI
+├── Dockerfile                      # Multi-stage production container build
+├── docker-compose.yml              # AegisWAF + Redis + Prometheus + Grafana stack
+├── requirements.txt
+└── LICENSE
 ```
 
 ---
 
 ## Contributing
 
-If you want to add a new agent, add detection patterns, or fix something — go for it. Open an issue first if it's a bigger change so we can talk through the approach. For small fixes, just open a PR directly.
-
-```bash
-git checkout -b your-feature
-# make changes
-pytest tests/ -v       # make sure nothing broke
-git push origin your-feature
-```
+1. Fork the repository and create a feature branch: `git checkout -b feat/your-feature`
+2. Make your changes and run the test suite: `pytest tests/ -v`
+3. Open a pull request describing the change clearly.
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — which basically means you can use it, copy it, modify it, sell it, include it in your own projects, whatever. The only thing you need to do is keep the copyright notice in there.
+This project is licensed under the **MIT License** — you are free to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the software, provided the copyright notice and permission notice remain included.
 
-See the [`LICENSE`](./LICENSE) file for the full text.
+See [`LICENSE`](./LICENSE) for the full license text.
 
 ---
 
-> Built by [bunnyy1505](https://github.com/bunnyy1505)
+Built by [bunnyy1505](https://github.com/bunnyy1505)
