@@ -10,13 +10,15 @@ from enum import Enum
 import logging
 import re
 import sys
+import threading
 import time
 from typing import Any, AsyncGenerator, Dict, List, Optional, Set
+import webbrowser
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.base import BaseHTTPMiddleware
 import uvicorn
@@ -297,6 +299,8 @@ except ImportError:
 
         async def dispatch(self, request: Request, call_next):
             path = request.url.path
+            if path == "/":
+                return await call_next(request)
             for exempt in self.exempt_paths:
                 if path == exempt or path.startswith(exempt.rstrip("/") + "/"):
                     return await call_next(request)
@@ -346,11 +350,20 @@ except ImportError:
                         )
                     )
                 if decision.verdict == SecurityVerdict.BLOCK:
-                    raise BlockedRequestException(
-                        reason=decision.reason,
-                        verdict=decision.verdict,
-                        rule_id=decision.rule_id,
-                        risk_score=decision.risk_score,
+                    logger.warning(
+                        f"Firewall Block Triggered: path='{path}' rule='{decision.rule_id}' reason='{decision.reason}'"
+                    )
+                    return JSONResponse(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        content={
+                            "error": "Forbidden",
+                            "message": "Request blocked by Agentic AI Firewall",
+                            "verdict": decision.verdict.value if hasattr(decision.verdict, "value") else str(decision.verdict),
+                            "reason": decision.reason,
+                            "rule_id": decision.rule_id,
+                            "risk_score": decision.risk_score,
+                            "timestamp": time.time(),
+                        },
                     )
 
             response = await call_next(request)
@@ -580,6 +593,11 @@ def create_application() -> FastAPI:
     # -------------------------------------------------------------------------
     # Example Protected and Public API Routes
     # -------------------------------------------------------------------------
+    @app.get("/", include_in_schema=False)
+    async def root_to_dashboard():
+        """Redirect root URL directly to the interactive security dashboard."""
+        return RedirectResponse(url="/dashboard")
+
     @app.get("/api/health", tags=["System"])
     async def health_check():
         """Health check endpoint: explicitly bypasses firewall inspection."""
@@ -631,6 +649,17 @@ app = create_application()
 def main():
     """Run the application using Uvicorn server."""
     settings = get_settings()
+    local_url = f"http://localhost:{settings.port}/dashboard"
+    print("\n" + "=" * 64)
+    print("  AegisWAF — Agentic AI Firewall & RAG Risk Dashboard")
+    print(f"  Dashboard: {local_url}")
+    print(f"  API Docs:  http://localhost:{settings.port}/docs")
+    print("  Press Ctrl+C to stop the server.")
+    print("=" * 64 + "\n", flush=True)
+
+    if "--no-browser" not in sys.argv:
+        threading.Timer(1.5, lambda: webbrowser.open(local_url)).start()
+
     uvicorn.run(
         "main:app",
         host=settings.host,

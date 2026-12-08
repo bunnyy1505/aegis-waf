@@ -33,7 +33,8 @@ class TestSecurityKnowledgeBaseRAG:
         kb = SecurityKnowledgeBase()
         results = kb.retrieve("http://169.254.169.254/latest/meta-data/ ssrf", top_k=2)
         assert results[0].doc.category == "SSRF_TOOL_EXPLOIT"
-        assert "169.254.169.254" in results[0].doc.code_fix
+        assert "is_link_local" in results[0].doc.code_fix
+        assert "169.254.169.254" in results[0].doc.verification_command
 
     def test_retrieves_jwt_alg_none_playbook(self):
         kb = SecurityKnowledgeBase()
